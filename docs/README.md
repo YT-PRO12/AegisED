@@ -18,6 +18,9 @@ This directory contains the engineering, deployment, testing, release, and inter
 | [VERIFICATION.md](VERIFICATION.md) | Verification evidence and checks |
 | [RELEASE_READINESS.md](RELEASE_READINESS.md) | Release-readiness status |
 | [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) | Final release checklist |
+| [WORKFLOW-STATE-MACHINE.md](WORKFLOW-STATE-MACHINE.md) | Emergency-case states, role boundaries, and resource lifecycle |
+| [ML-INPUT-CONTRACT.md](ML-INPUT-CONTRACT.md) | Triage feature ranges and model interpretation boundaries |
+| [API-VALIDATION-CONTRACT.md](API-VALIDATION-CONTRACT.md) | Identifier, pagination, and request-shape constraints |
 
 ## Recommended Reading Order
 

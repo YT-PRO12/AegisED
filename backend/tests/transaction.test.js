@@ -143,3 +143,29 @@ test("transaction releases a client after COMMIT failure and attempts rollback",
     restore.mock.restore();
   }
 });
+
+
+test("transaction discards a client when COMMIT and ROLLBACK both fail", async (t) => {
+  const original = require("../src/config/db");
+  const calls = [];
+  const commitError = new Error("synthetic commit failure");
+  const rollbackError = new Error("synthetic rollback failure");
+  const client = {
+    query: async (sql) => {
+      calls.push(sql);
+      if (sql === "COMMIT") throw commitError;
+      if (sql === "ROLLBACK") throw rollbackError;
+    },
+    release: (error) => {
+      assert.equal(error, rollbackError);
+      calls.push("RELEASE");
+    },
+  };
+  const restore = t.mock.method(original, "connect", async () => client);
+  try {
+    await assert.rejects(transaction(async () => "result"), (error) => error === commitError);
+    assert.deepEqual(calls, ["BEGIN", "COMMIT", "ROLLBACK", "RELEASE"]);
+  } finally {
+    restore.mock.restore();
+  }
+});

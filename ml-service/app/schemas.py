@@ -1,4 +1,4 @@
-from pydantic import BaseModel,Field,ConfigDict
+from pydantic import BaseModel,Field,ConfigDict,field_validator
 class Features(BaseModel):
     model_config=ConfigDict(extra='forbid',allow_inf_nan=False)
     age:int=Field(ge=18,le=89)
@@ -10,3 +10,8 @@ class Features(BaseModel):
 class Question(BaseModel):
     model_config=ConfigDict(extra='forbid')
     question:str=Field(min_length=3,max_length=500)
+
+    @field_validator('question', mode='before')
+    @classmethod
+    def strip_question(cls, value):
+        return value.strip() if isinstance(value, str) else value

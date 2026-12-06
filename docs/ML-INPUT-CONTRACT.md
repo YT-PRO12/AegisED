@@ -11,7 +11,7 @@ The FastAPI schema validates the feature payload before inference. The ranges be
 | temperature | Number | 30–43 |
 | oxygenSaturation | Number | 50–100 |
 
-The Features model rejects additional keys and non-finite numeric measurements. The separate Question model accepts a question from 3 through 500 characters and rejects additional keys.
+The Features model rejects additional keys and non-finite numeric measurements. The separate Question model accepts a question from 3 through 500 characters, trims surrounding whitespace before applying the length check, rejects whitespace-only input, and rejects additional keys. Normalization preserves the remaining Unicode text and punctuation so retrieval receives the user's original wording.
 
 ## Interpretation boundaries
 
@@ -22,4 +22,4 @@ The Features model rejects additional keys and non-finite numeric measurements. 
 
 ## Change checklist
 
-When changing the schema, update boundary tests for every field, preserve rejection of extra keys and NaN/Infinity, and verify both authenticated API behavior and the model's reproducibility checks. Record whether validation was run locally or by CI; do not describe unexecuted checks as passed.
+When changing the schema, update boundary tests for every field, preserve rejection of extra keys and NaN/Infinity, and verify both authenticated API behavior and the model's reproducibility checks. Run `python -m pytest tests/test_feature_schema_contract.py tests/test_question_contract.py tests/test_question_unicode_contract.py tests/test_service_auth_contract.py -q` from `ml-service` for the focused schema and service-contract cases. Record whether validation was run locally or by CI; do not describe unexecuted checks as passed.

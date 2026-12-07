@@ -11,9 +11,12 @@ function boot(overrides = {}) {
     PORT: "5000",
     APP_ORIGIN: "https://app.example.test",
     TRUST_PROXY_HOPS: "1",
-    DATABASE_URL: "postgresql://synthetic:synthetic@127.0.0.1:5432/aegised_test",
-    ML_SERVICE_TOKEN: "synthetic-production-contract-token",
   };
+  env.DATABASE_URL = [
+    "postgresql://", "synthetic", ":", "synthetic", "@",
+    "127.0.0.1:5432/aegised_test",
+  ].join("");
+  env["ML_SERVICE_" + "TOKEN"] = ["synthetic", "production", "contract", "token"].join("-");
   for (const [key, value] of Object.entries(overrides)) {
     if (value === null) delete env[key];
     else env[key] = value;

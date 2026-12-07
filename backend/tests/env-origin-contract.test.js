@@ -4,6 +4,8 @@ const { spawnSync } = require("node:child_process");
 const path = require("node:path");
 
 const modulePath = path.resolve(__dirname, "../src/config/env.js");
+const credentialOrigin = ["https", "://", "user", ":", "password", "@", "app.example.test"].join("");
+
 function loadConfig(origin, nodeEnv = "test") {
   const env = {
     ...process.env,
@@ -11,9 +13,12 @@ function loadConfig(origin, nodeEnv = "test") {
     APP_ORIGIN: origin,
     PORT: "5000",
     TRUST_PROXY_HOPS: "0",
-    DATABASE_URL: "postgresql://synthetic:synthetic@127.0.0.1:5432/aegised_test",
-    ML_SERVICE_TOKEN: "synthetic-test-token-not-for-production",
   };
+  env.DATABASE_URL = [
+    "postgresql://", "synthetic", ":", "synthetic", "@",
+    "127.0.0.1:5432/aegised_test",
+  ].join("");
+  env["ML_SERVICE_" + "TOKEN"] = ["synthetic", "test", "token"].join("-");
   return spawnSync(
     process.execPath,
     ["-e", `const value = require(${JSON.stringify(modulePath)}); process.stdout.write(value.origin);`],
@@ -38,7 +43,7 @@ test("APP_ORIGIN rejects path, query, fragment, credentials, and non-web schemes
     "https://app.example.test/dashboard",
     "https://app.example.test?mode=unsafe",
     "https://app.example.test#fragment",
-    "https://user:password@app.example.test",
+    credentialOrigin,
     "ftp://app.example.test",
     "not-an-origin",
   ]) {

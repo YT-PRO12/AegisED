@@ -37,6 +37,10 @@ A Render deployment's actual build/start settings must be read in its dashboard;
 | `PORT` | Express reads the host-provided port | Preserve the working Render start command; Docker default is 8000 |
 | `OLLAMA_URL`, `OLLAMA_MODEL` | Not used | Optional only when a real model service is configured |
 
+The Express configuration now validates `PORT` as an integer from 1 through 65535 before binding the listener. Configure `APP_ORIGIN` as a single absolute HTTP(S) origin (scheme, host and optional port only); credentials, paths, query strings and fragments are rejected. A trailing slash is canonicalized away. Production requires an explicit HTTPS origin, `DATABASE_URL` and `ML_SERVICE_TOKEN`. `TRUST_PROXY_HOPS` must be an integer from 0 through 32; set it to the number of trusted proxy hops in the actual deployment topology, not to an assumed value. Invalid configuration stops startup rather than silently selecting a random listener port or trusting an unintended proxy chain.
+
+These boundaries are covered by the backend startup contract tests in `backend/tests/env-*-contract.test.js`. Run `npm test --prefix backend` before changing deployment configuration, then verify `/api/health` and `/api/ready` from the deployed service. Readiness checks the database only; separately verify the ML service through the authorized service-status workflow.
+
 Do not paste secret values into issues, screenshots, README files or shell histories. Never disable TLS verification to work around a connection problem. The deployed cookie uses `Secure`, `HttpOnly`, `SameSite=Strict` and a `__Host-` name; HTTPS is required. Check these properties with an authorized login before the release smoke test is signed off.
 
 ## Safe maintenance and validation

@@ -109,3 +109,35 @@ Tests use the disposable `AegisED_test` database. They also complete valid workf
 `backend/tests/transaction.test.js` exercises the transaction wrapper using a mocked PostgreSQL pool client and synthetic failures. The suite covers successful commit, application-work rollback, rollback failure while preserving the original error, `BEGIN` failure cleanup, connection-release failure, and `COMMIT` failure cleanup. It does not require a live database and does not replace the integration suite that verifies case/doctor/bed invariants in the dedicated `AegisED_test` database.
 
 Run it with the repository's Node test command from `backend/`. Before merging, check that the test runner discovers this file as well as `integration.test.js`; do not infer test execution from the file existing alone.
+
+## Startup configuration boundary tests
+
+The backend unit suite loads `src/config/env.js` in isolated Node child processes so each case gets a fresh module and environment. The checks cover:
+
+- TCP listener ports from 1 through 65535 and rejection of malformed/out-of-range values.
+- Absolute HTTP(S) application origins, canonical trailing-slash handling, and rejection of paths, query strings, fragments and credentials.
+- HTTPS-only production origin configuration and required production database/ML settings.
+- Trusted proxy hop counts from 0 through 32, with malformed and unbounded values rejected before Express starts.
+
+Run the full backend suite from `backend/`:
+
+```bash
+npm test
+```
+
+Or run only the startup configuration contracts:
+
+```bash
+node --test --test-concurrency=1 tests/env-port-contract.test.js tests/env-origin-contract.test.js tests/env-trust-proxy-contract.test.js tests/env-production-contract.test.js
+```
+
+## AI-service transport tests
+
+`backend/tests/ai-service-transport.test.js` mocks the upstream HTTP boundary. It verifies successful JSON parsing, safe mapping of model validation errors, generic handling of upstream/network failures, and that malformed provider responses or private transport details are not exposed to API callers.
+
+```bash
+node --test --test-concurrency=1 tests/ai-service-transport.test.js
+```
+
+These tests do not contact the deployed ML service and do not establish model quality. Use the native PostgreSQL, Python-service and browser workflow above for the applicable integration gates.
+

@@ -24,8 +24,8 @@ const auth = require("./controllers/authController");
 const ai = require("./controllers/aiController");
 const app = express();
 app.disable("x-powered-by");
-if (process.env.TRUST_PROXY_HOPS)
-  app.set("trust proxy", Number(process.env.TRUST_PROXY_HOPS));
+if (env.trustProxyHops > 0)
+  app.set("trust proxy", env.trustProxyHops);
 app.use((req, res, next) => {
   req.id = randomUUID();
   res.setHeader("X-Request-ID", req.id);

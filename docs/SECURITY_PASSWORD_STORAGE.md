@@ -17,8 +17,11 @@ The salt is not secret and must be stored beside the derived key. Never store
 or log the plaintext password. Existing records should be migrated only through
 an explicit, reviewed password-reset or rehash flow.
 
-## Verification guarantees
+## Input and verification guarantees
 
+- Hashing accepts only non-empty strings and rejects other input types with a `TypeError`.
+- Passwords are treated as exact strings: Unicode code points and leading/trailing whitespace are not trimmed or normalized.
+- Verification rejects empty and non-string candidates before running the expensive derivation step.
 - Reject non-string password candidates.
 - Validate the stored representation before using its components.
 - Derive a candidate key using the stored salt.

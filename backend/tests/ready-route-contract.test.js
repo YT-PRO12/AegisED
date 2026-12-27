@@ -5,7 +5,7 @@ const pool = require("../src/config/db");
 const app = require("../src/app");
 
 test("readiness fails closed with a sanitized response while liveness stays healthy", async t => {
-  const privateFailure = new Error("connection string postgresql://private-user:private-password@db.internal");
+  const privateFailure = new Error("database connection details must never be exposed");
   privateFailure.code = "ECONNREFUSED";
   const query = t.mock.method(pool, "query", async statement => {
     assert.equal(statement, "SELECT 1");

@@ -20,7 +20,7 @@ Do not deploy a commit merely because it exists on `main`; verify the commit-spe
 | `GET /api/ready` | Database readiness | Executes `SELECT 1`; returns 503 when PostgreSQL is unavailable |
 | Authorized `GET /api/services` | API and ML-service status | Calls the ML service health endpoint and reports availability |
 
-A successful `/api/health` response does not prove that PostgreSQL or the ML service is reachable. `/api/ready` does not check model inference, knowledge retrieval, queue behavior, or browser workflows. Use the authorized service-status route and the release smoke checks for those separate dependencies.
+A successful `/api/health` response does not prove that PostgreSQL or the ML service is reachable. `/api/ready` does not check model inference, knowledge retrieval, queue behavior, or browser workflows. Use the authorized service-status route and the release smoke checks for those separate dependencies.\n\nWhen PostgreSQL is unavailable, `/api/ready` returns HTTP 503 with the fixed message `Database unavailable`; it does not return connection strings, driver messages, or database internals. The response still carries `X-Request-ID` for correlation. Readiness responses are covered by `backend/tests/ready-route-contract.test.js`, including the distinction between process liveness and database readiness.
 
 ## 3. Diagnose an AI-service incident
 

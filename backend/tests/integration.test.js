@@ -310,6 +310,74 @@ test("simultaneous doctor assignments have exactly one winner", async () => {
   );
   assert.equal(check.rowCount, 1);
 });
+test("simultaneous bed assignments have exactly one winner", async () => {
+  const ec1 = await newCase(await patient("Bed contention one"));
+  const ec2 = await newCase(await patient("Bed contention two"));
+  const availableDoctors = (
+    await api("/doctors?status=Available&limit=100")
+  ).body.data;
+  assert.ok(availableDoctors.length >= 2, "the test needs two independent available doctors");
+  const doctorIds = availableDoctors.slice(0, 2).map((doctor) => doctor.id);
+  const bed = (
+    await pool.query(
+      "INSERT INTO beds(bed_number,status,patient_id) VALUES($1,'Available',NULL) RETURNING id",
+      ["RACE-" + Date.now()],
+    )
+  ).rows[0];
+
+  try {
+    const doctorResults = await Promise.all([
+      postCase(ec1.id, "assign-doctor", { doctorId: doctorIds[0] }),
+      postCase(ec2.id, "assign-doctor", { doctorId: doctorIds[1] }),
+    ]);
+    assert.deepEqual(
+      doctorResults.map((result) => result.status),
+      [200, 200],
+    );
+
+    const results = await Promise.all([
+      postCase(ec1.id, "assign-bed", { bedId: bed.id }),
+      postCase(ec2.id, "assign-bed", { bedId: bed.id }),
+    ]);
+    assert.deepEqual(
+      results.map((result) => result.status).sort(),
+      [200, 409],
+    );
+
+    const winner = results.find((result) => result.status === 200);
+    const owners = await pool.query(
+      "SELECT id,patient_id FROM emergency_cases WHERE bed_id=$1 AND status<>'Discharged'",
+      [bed.id],
+    );
+    assert.equal(owners.rowCount, 1, "a bed must have at most one active case owner");
+    assert.equal(String(owners.rows[0].id), String(winner.body.data.id));
+
+    const storedBed = await pool.query(
+      "SELECT status,patient_id FROM beds WHERE id=$1",
+      [bed.id],
+    );
+    assert.equal(storedBed.rows[0].status, "Occupied");
+    assert.equal(
+      Number(storedBed.rows[0].patient_id),
+      Number(winner.body.data.patient_id),
+    );
+  } finally {
+    await pool.query(
+      "UPDATE emergency_cases SET bed_id=NULL,doctor_id=NULL,doctor_assigned_at=NULL,bed_assigned_at=NULL,status='Waiting' WHERE id=ANY($1::int[])",
+      [[ec1.id, ec2.id]],
+    );
+    await pool.query(
+      "UPDATE patients SET status='Waiting' WHERE id=ANY($1::int[])",
+      [[ec1.patient_id, ec2.patient_id]],
+    );
+    await pool.query(
+      "UPDATE doctors SET status='Available' WHERE id=ANY($1::int[])",
+      [doctorIds],
+    );
+    await pool.query("DELETE FROM beds WHERE id=$1", [bed.id]);
+  }
+});
+
 test("one active case per patient is enforced by PostgreSQL", async () => {
   const p = await patient("Duplicate intake");
   await newCase(p);

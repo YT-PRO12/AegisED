@@ -221,6 +221,12 @@ app.use((err, req, res, next) => {
   if (res.headersSent) return next(err);
   let status = err.status || 500,
     message = err.message;
+  // Body-parser errors can carry the rejected raw body on `err.body`.
+  // Expose a stable client message, never parser internals or request contents.
+  if (err?.type === "entity.parse.failed") {
+    status = 400;
+    message = "Invalid JSON request body";
+  }
   if (err instanceof z.ZodError) {
     status = 400;
     message = err.issues

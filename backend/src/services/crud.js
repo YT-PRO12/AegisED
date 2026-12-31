@@ -111,7 +111,7 @@ function crud(kind) {
         sort = "id";
       const ordering =
         sort === "priority"
-          ? `CASE ${def.alias}.priority WHEN 'Critical' THEN 1 WHEN 'Urgent' THEN 2 ELSE 3 END ASC,${def.alias}.id ASC`
+          ? `CASE ${def.alias}.priority WHEN 'Critical' THEN 1 WHEN 'Urgent' THEN 2 ELSE 3 END ${q.order.toUpperCase()},${def.alias}.id ${q.order}`
           : `${def.alias}.${sort} ${q.order},${def.alias}.id ${q.order}`;
       const rows = (
         await pool.query(
